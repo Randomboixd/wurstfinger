@@ -10,8 +10,15 @@ import Foundation
 /// Provides centralized access to shared UserDefaults for communication
 /// between the main app and keyboard extension
 enum SharedDefaults {
-    /// The app group identifier shared between the main app and keyboard extension
-    static let suiteName = "group.de.akator.wurstfinger.shared"
+    /// The app group identifier shared between the main app and keyboard extension.
+    ///
+    /// Not the upstream `group.de.akator.wurstfinger.shared`: a sideloaded build is signed
+    /// with a third-party certificate whose profile provisions only its own groups, so the
+    /// declared one is dropped from the signature and the two processes end up with private
+    /// copies of the suite — the settings screen then "saves" values the keyboard never sees.
+    /// This is the group the certificate really carries (see the profile's
+    /// `com.apple.security.application-groups`), so app and extension share one container.
+    static let suiteName = "group.9d241c28efa22458.1"
 
     /// Launch argument that swaps `store` for a throwaway suite. UI tests pass
     /// it (see `UITestApp`) so a setting they flip — or fail to flip back after
