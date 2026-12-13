@@ -60,24 +60,33 @@ enum LanguageDefinitions {
             title: meta.title,
             localeIdentifier: meta.localeIdentifier,
             centerCharacters: [
-                ["a", "n", "i"],
-                ["h", "o", "r"],
-                ["t", "e", "s"],
+                ["s", "r", "o"],
+                ["n", "h", "a"],
+                ["t", "i", "e"],
             ],
             directionalOverrides: [
-                GridSlot.topLeft: [.swipeDownRight: "v"],
-                GridSlot.topCenter: [.swipeDown: "l"],
-                GridSlot.topRight: [.swipeDownLeft: "x"],
-                GridSlot.midLeft: [.swipeRight: "k"],
+                // Thumb-Key's own arrangement, not MessagEase's a n i / h o r /
+                // t e s: the letters and swipes are transcribed from
+                // ENThumbKey.kt (s→w, r→g, o→u, n→m, h's full ring, a→l, t→c,
+                // i's punctuation ring, e→d). The shift swipes Thumb-Key puts on
+                // r and a have no counterpart here — this keyboard shifts from
+                // its own utility keys.
+                GridSlot.topLeft: [.swipeDownRight: "w"],
+                GridSlot.topCenter: [.swipeDown: "g"],
+                GridSlot.topRight: [.swipeDownLeft: "u"],
+                GridSlot.midLeft: [.swipeRight: "m"],
                 GridSlot.center: [
-                    .swipeUpLeft: "q", .swipeUp: "u", .swipeUpRight: "p",
-                    .swipeRight: "b", .swipeDownRight: "j", .swipeDown: "d",
-                    .swipeDownLeft: "g", .swipeLeft: "c",
+                    .swipeUpLeft: "j", .swipeUp: "q", .swipeUpRight: "b",
+                    .swipeRight: "p", .swipeDownRight: "y", .swipeDown: "x",
+                    .swipeDownLeft: "v", .swipeLeft: "k",
                 ],
-                GridSlot.midRight: [.swipeLeft: "m"],
-                GridSlot.bottomLeft: [.swipeUpRight: "y"],
-                GridSlot.bottomCenter: [.swipeUp: "w", .swipeRight: "z"],
-                GridSlot.bottomRight: [.swipeUpLeft: "f"],
+                GridSlot.midRight: [.swipeLeft: "l"],
+                GridSlot.bottomLeft: [.swipeUpRight: "c"],
+                GridSlot.bottomCenter: [
+                    .swipeUp: "f", .swipeUpRight: "'", .swipeRight: "z",
+                    .swipeDownRight: "-", .swipeDown: ".", .swipeDownLeft: "*",
+                ],
+                GridSlot.bottomRight: [.swipeUpLeft: "d"],
             ]
         )
     }
