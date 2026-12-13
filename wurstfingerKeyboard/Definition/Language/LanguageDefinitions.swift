@@ -80,7 +80,7 @@ enum LanguageDefinitions {
                     .swipeRight: "p", .swipeDownRight: "y", .swipeDown: "x",
                     .swipeDownLeft: "v", .swipeLeft: "k",
                 ],
-                GridSlot.midRight: [.swipeLeft: "l"],
+                GridSlot.midRight: [.swipeUpLeft: "l", .swipeLeft: "l"],
                 GridSlot.bottomLeft: [.swipeUpRight: "c"],
                 GridSlot.bottomCenter: [
                     .swipeUp: "f", .swipeUpRight: "'", .swipeRight: "z",
