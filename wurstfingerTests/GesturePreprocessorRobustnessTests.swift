@@ -203,7 +203,7 @@ struct ExpertValueClampingTests {
         store.set(Double.nan, forKey: GestureClassificationThresholds.minSwipeLengthKey)
         store.set(Double.infinity, forKey: GesturePreprocessorConfiguration.jitterThresholdKey)
         #expect(GestureClassificationThresholds.fromUserDefaults(store: store).minSwipeLength
-            == GestureClassificationThresholds.defaultMinSwipeLength)
+            == GestureClassificationThresholds.scaledMinSwipeLength(store: store))
         #expect(GesturePreprocessorConfiguration.fromUserDefaults(store: store).jitterThreshold
             == GesturePreprocessorConfiguration.defaultJitterThreshold)
     }

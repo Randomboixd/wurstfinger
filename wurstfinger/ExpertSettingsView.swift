@@ -30,7 +30,7 @@ struct ExpertSettingsView: View {
     // MARK: - Classification Settings
 
     @AppStorage(GestureClassificationThresholds.minSwipeLengthKey, store: SharedDefaults.store)
-    private var minSwipeLength = Double(GestureClassificationThresholds.defaultMinSwipeLength)
+    private var minSwipeLength = Double(GestureClassificationThresholds.scaledMinSwipeLength(store: SharedDefaults.store))
 
     @AppStorage(GestureClassificationThresholds.maxReturnRatioKey, store: SharedDefaults.store)
     private var maxReturnRatio = Double(GestureClassificationThresholds.defaultMaxReturnRatio)

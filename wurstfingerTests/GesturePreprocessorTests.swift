@@ -857,7 +857,7 @@ struct ExpertModeGatingTests {
 
         let thresholds = GestureClassificationThresholds.fromUserDefaults(store: store)
 
-        #expect(thresholds.minSwipeLength == GestureClassificationThresholds.defaultMinSwipeLength)
+        #expect(thresholds.minSwipeLength == GestureClassificationThresholds.scaledMinSwipeLength(store: store))
         #expect(thresholds.maxReturnRatio == GestureClassificationThresholds.defaultMaxReturnRatio)
         #expect(thresholds.minCircularity == GestureClassificationThresholds.defaultMinCircularity)
     }
@@ -877,7 +877,7 @@ struct ExpertModeGatingTests {
 
         store.set(false, forKey: SettingsKey.expertModeEnabled.rawValue)
         #expect(GestureClassificationThresholds.fromUserDefaults(store: store).minSwipeLength
-            == GestureClassificationThresholds.defaultMinSwipeLength)
+            == GestureClassificationThresholds.scaledMinSwipeLength(store: store))
 
         store.set(true, forKey: SettingsKey.expertModeEnabled.rawValue)
         #expect(GestureClassificationThresholds.fromUserDefaults(store: store).minSwipeLength == 42.0)

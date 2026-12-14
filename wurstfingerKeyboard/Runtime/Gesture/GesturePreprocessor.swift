@@ -648,16 +648,46 @@ struct GestureClassificationThresholds {
     static let minTurnConsistencyKey = "gesture.minTurnConsistency"
     static let minOrientedCompactnessKey = "gesture.minOrientedCompactness"
 
-    static let `default` = GestureClassificationThresholds(
-        minSwipeLength: defaultMinSwipeLength,
-        maxReturnRatio: defaultMaxReturnRatio,
-        returnDisplacementRange: defaultReturnDisplacementStart ... defaultReturnDisplacementEnd,
-        minCircularity: defaultMinCircularity,
-        minAngularSpan: defaultMinAngularSpan,
-        minPathSeparation: defaultMinPathSeparation,
-        minTurnConsistency: defaultMinTurnConsistency,
-        minOrientedCompactness: defaultMinOrientedCompactness
-    )
+    static let `default` = defaults(minSwipeLength: defaultMinSwipeLength)
+
+    /// Builds the full default set with a chosen tap tolerance.
+    static func defaults(minSwipeLength: CGFloat) -> GestureClassificationThresholds {
+        GestureClassificationThresholds(
+            minSwipeLength: minSwipeLength,
+            maxReturnRatio: defaultMaxReturnRatio,
+            returnDisplacementRange: defaultReturnDisplacementStart ... defaultReturnDisplacementEnd,
+            minCircularity: defaultMinCircularity,
+            minAngularSpan: defaultMinAngularSpan,
+            minPathSeparation: defaultMinPathSeparation,
+            minTurnConsistency: defaultMinTurnConsistency,
+            minOrientedCompactness: defaultMinOrientedCompactness
+        )
+    }
+
+    /// The tap tolerance the keyboard starts with: a fraction of the key height
+    /// the user configured, never a flat number.
+    ///
+    /// A fixed 20 pt is 35 % of a default 57 pt cell but only 23 % of a cell at
+    /// the largest size, so the identical thumb wobble is a tap on a small
+    /// keyboard and a swipe on a large one — on the big keyboard the centre
+    /// letter then reads as a dropped press. Scaling with the resolved cell keeps
+    /// the tolerance proportional to the target; the 24 pt floor keeps even a
+    /// deliberately tiny keyboard forgiving, and the Expert range caps it.
+    static func scaledMinSwipeLength(store: UserDefaults = SharedDefaults.store) -> CGFloat {
+        let widthKey = SettingsKey.keyboardWidthPoints.rawValue
+        let aspectKey = SettingsKey.keyAspectRatio.rawValue
+        let storedWidth = store.object(forKey: widthKey) != nil ? store.double(forKey: widthKey) : DeviceLayout.defaultKeyboardWidth
+        let storedAspect = store.object(forKey: aspectKey) != nil ? store.double(forKey: aspectKey) : DeviceLayout.defaultKeyAspectRatio
+        let metrics = KeyboardLayoutMetrics.resolve(
+            wishWidth: CGFloat(storedWidth.isFinite && storedWidth > 0 ? storedWidth : DeviceLayout.defaultKeyboardWidth),
+            aspectRatio: CGFloat(storedAspect.isFinite && storedAspect > 0 ? storedAspect : DeviceLayout.defaultKeyAspectRatio),
+            columns: 4,
+            availableWidth: 0,
+            screenHeight: 0
+        )
+        let scaled = metrics.cellHeight * 0.33
+        return min(max(scaled, 24), CGFloat(minSwipeLengthRange.upperBound))
+    }
 
     /// Loads a CGFloat from UserDefaults, clamped to `range`. A missing key or
     /// a NaN/Inf value falls back to `defaultValue`.
@@ -678,7 +708,13 @@ struct GestureClassificationThresholds {
     /// the defaults are returned. The stored values are kept so they survive
     /// toggling expert mode off and on again.
     static func fromUserDefaults(store: UserDefaults = SharedDefaults.store) -> GestureClassificationThresholds {
-        guard store.bool(forKey: SettingsKey.expertModeEnabled.rawValue) else { return .default }
+        // The tap tolerance follows the configured key size, so it is resolved
+        // before the expert-mode guard: expert mode only decides whether the
+        // user's own override wins, not what the fallback is.
+        let tapTolerance = scaledMinSwipeLength(store: store)
+        guard store.bool(forKey: SettingsKey.expertModeEnabled.rawValue) else {
+            return defaults(minSwipeLength: tapTolerance)
+        }
         let start = clampedCGFloat(
             from: store, key: returnDisplacementStartKey,
             default: defaultReturnDisplacementStart, range: returnDisplacementStartRange
@@ -690,7 +726,7 @@ struct GestureClassificationThresholds {
         return GestureClassificationThresholds(
             minSwipeLength: clampedCGFloat(
                 from: store, key: minSwipeLengthKey,
-                default: defaultMinSwipeLength, range: minSwipeLengthRange
+                default: tapTolerance, range: minSwipeLengthRange
             ),
             maxReturnRatio: clampedCGFloat(
                 from: store, key: maxReturnRatioKey,

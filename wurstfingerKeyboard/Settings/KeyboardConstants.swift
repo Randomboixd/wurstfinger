@@ -202,7 +202,13 @@ enum KeyboardConstants {
 
     enum SpaceGestures {
         /// Minimum drag distance to activate cursor movement mode.
-        static let dragActivationThreshold: CGFloat = 8
+        ///
+        /// 14 pt, not the original 8: the threshold is also what decides whether
+        /// a sloppy tap counts as a space or as a caret nudge, and 8 pt is ~2 mm —
+        /// a thumb rolling onto the bar clears that constantly, after which the
+        /// space is never typed. 14 pt still latches a deliberate slide on the
+        /// first few millimetres of travel.
+        static let dragActivationThreshold: CGFloat = 14
 
         /// Distance per cursor movement step (one character).
         /// Provides smooth, controlled cursor navigation.
